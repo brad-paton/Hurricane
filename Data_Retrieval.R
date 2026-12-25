@@ -14,7 +14,8 @@ endpoints <- c('ibtracs.EP.list.v04r01.csv',
 
 
 df_list = list()
-
+out_dir <- "parquet_basins"
+dir.create(out_dir, showWarnings = FALSE)
 for (i in endpoints){
   
   full_url = paste0(url, i)
