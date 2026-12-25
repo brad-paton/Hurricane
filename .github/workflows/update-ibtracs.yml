@@ -1,0 +1,42 @@
+name: Update IBTrACS Parquet
+
+on:
+  schedule:
+    - cron: "0 23 * * 0,2,4"
+      timezone: "America/New_York"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.4"
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::dplyr
+            any::stringr
+            any::arrow
+
+      - name: Fetch IBTrACS and write Parquet
+        run: Rscript Data_Retrieval.R
+
+      - name: Auth to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Upload Parquet files to GCS
+        uses: google-github-actions/upload-cloud-storage@v2
+        with:
+          path: parquet_basins
+          destination: ${{ secrets.GCS_BUCKET }}
+          parent: false
