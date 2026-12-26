@@ -14,7 +14,7 @@ endpoints <- c(
   "ibtracs.WP.list.v04r01.csv"
 )
 
-out_dir <- "data_parquet"
+out_dir <- "parquet_basins"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 wind_cols <- c(
@@ -93,3 +93,5 @@ for (ep in endpoints) {
   df_list[[basin]] <- cleaned_df
   write_parquet(cleaned_df, file.path(out_dir, paste0("ibtracs_", basin, ".parquet")))
 }
+
+stopifnot(length(list.files(out_dir, pattern = "\\.parquet$")) == length(endpoints))
